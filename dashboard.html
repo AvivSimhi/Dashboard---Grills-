@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grill Upgrade — Control Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161920;
+  --surface2: #1e2130;
+  --surface3: #252a3a;
+  --border: #2a2f42;
+  --border2: #333a52;
+  --text: #e8eaf2;
+  --text2: #8b92aa;
+  --text3: #555d7a;
+  --accent: #4f7fff;
+  --accent2: #3d6aff;
+  --green: #34d399;
+  --green2: #059669;
+  --orange: #fb923c;
+  --orange2: #ea6a0a;
+  --red: #f87171;
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 36px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-icon svg { width: 17px; height: 17px; }
+.brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+.brand-sub { font-size: 10px; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.update-badge {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 11px;
+  font-size: 11px; color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  display: flex; align-items: center; gap: 6px;
+}
+.update-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+.btn-sm {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); height: 32px; padding: 0 12px;
+  border-radius: 7px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.3px; transition: all 0.15s;
+  display: flex; align-items: center; gap: 5px;
+}
+.btn-sm:hover { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+.btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* LOAD BAR */
+.load-bar { height: 2px; background: var(--border); position: fixed; top: 60px; left: 0; right: 0; z-index: 99; }
+.load-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #7c3aed); transition: width 0.4s; }
+
+/* KPI STRIP */
+.kpi-strip {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 18px 36px;
+  display: grid; grid-template-columns: repeat(4,1fr);
+}
+.kpi { padding: 4px 24px 4px 0; border-right: 1px solid var(--border); }
+[dir=ltr] .kpi { padding: 4px 0 4px 24px; border-right: none; border-left: 1px solid var(--border); }
+.kpi:last-child { border: none; padding-right: 0; }
+[dir=ltr] .kpi:last-child { border: none; padding-left: 0; }
+.kpi-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; }
+.kpi-value.g { color: var(--green); }
+.kpi-value.o { color: var(--orange); }
+.kpi-value.b { color: var(--accent); }
+.kpi-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* CHARTS SECTION */
+.charts-section { padding: 20px 36px 0; max-width: 1400px; margin: 0 auto; }
+.charts-grid { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px 20px;
+}
+.chart-title { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+
+/* DONUT */
+.donut-wrap { display: flex; align-items: center; gap: 18px; }
+.donut-labels { display: flex; flex-direction: column; gap: 9px; }
+.donut-label { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text2); }
+.donut-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.donut-num { font-weight: 700; color: var(--text); font-size: 14px; font-family: 'DM Mono', monospace; }
+
+/* DIST BARS */
+.dist-bars { display: flex; flex-direction: column; gap: 9px; }
+.dist-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.dist-label { color: var(--text3); width: 62px; flex-shrink: 0; font-family: 'DM Mono', monospace; font-size: 11px; }
+.dist-track { flex: 1; background: var(--surface3); border-radius: 3px; height: 5px; overflow: hidden; }
+.dist-fill { height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.dist-val { color: var(--text2); font-weight: 600; width: 28px; text-align: left; font-size: 11px; font-family: 'DM Mono', monospace; }
+
+/* CONTROLS */
+.controls { padding: 0 36px 14px; max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.search-wrap { position: relative; }
+.search-input {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 7px 12px 7px 34px;
+  border-radius: var(--radius); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; width: 210px; outline: none; transition: border-color 0.15s;
+}
+[dir=ltr] .search-input { padding: 7px 34px 7px 12px; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+.search-icon { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+[dir=ltr] .search-icon { right: auto; left: 11px; }
+.filter-group { display: flex; gap: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px; }
+.filter-btn {
+  padding: 4px 12px; border-radius: 7px; border: none;
+  background: transparent; color: var(--text2); cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; transition: all 0.12s;
+}
+.filter-btn:hover { color: var(--text); }
+.filter-btn.active { background: var(--surface3); color: var(--text); font-weight: 600; }
+.legend { display: flex; gap: 12px; margin-right: auto; }
+[dir=ltr] .legend { margin-right: 0; margin-left: auto; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); font-weight: 500; }
+.leg-dot { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+.count-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* TABLE */
+.table-wrap { padding: 0 36px 40px; max-width: 1400px; margin: 0 auto; }
+.table-head {
+  display: grid;
+  grid-template-columns: 52px 1fr 175px 175px 175px 105px;
+  gap: 12px; padding: 6px 16px;
+  font-size: 10px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+.branch-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 175px 175px 175px 105px;
+  gap: 12px; align-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 4px;
+  cursor: pointer; transition: all 0.12s; animation: rowIn 0.2s ease both;
+}
+.branch-row:hover { background: var(--surface2); border-color: var(--border2); transform: translateX(-2px); }
+[dir=ltr] .branch-row:hover { transform: translateX(2px); }
+@keyframes rowIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+.num-badge {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px; text-align: center;
+  font-size: 11px; font-weight: 500; color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+.branch-name { font-size: 13px; font-weight: 500; }
+.prog-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+.prog-type { font-size: 9px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.prog-pct { font-size: 12px; font-weight: 700; font-family: 'DM Mono', monospace; }
+.prog-pct.g { color: var(--green); }
+.prog-pct.o { color: var(--orange); }
+.prog-pct.b { color: var(--accent); }
+.prog-track { background: var(--surface3); border-radius: 3px; height: 4px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.prog-fill.g { background: linear-gradient(90deg, var(--green2), var(--green)); }
+.prog-fill.o { background: linear-gradient(90deg, var(--orange2), var(--orange)); }
+.prog-fill.b { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+.undef-text { font-size: 11px; color: var(--text3); }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge.done { background: rgba(52,211,153,0.1); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+.badge.progress { background: rgba(251,146,60,0.1); color: var(--orange); border: 1px solid rgba(251,146,60,0.2); }
+.badge.notstarted { background: transparent; color: var(--text3); border: 1px solid var(--border); }
+
+/* STATES */
+.state-center { text-align: center; padding: 80px 20px; }
+.spinner { width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 14px; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.state-title { font-size: 14px; font-weight: 500; color: var(--text2); }
+.state-sub { font-size: 12px; color: var(--text3); margin-top: 5px; font-family: 'DM Mono', monospace; }
+.error-card { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.2); border-radius: var(--radius); padding: 14px 18px; color: var(--red); font-size: 13px; max-width: 420px; margin: 0 auto; text-align: right; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name" id="t-title">שדרוג מערך הגרילים</div>
+      <div class="brand-sub" id="t-subtitle">מרכז בקרה</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="update-badge"><div class="update-dot"></div><span id="lastUpdate">—</span></div>
+    <button class="btn-sm" onclick="toggleLang()" id="langBtn">EN</button>
+    <button class="btn-sm" id="refreshBtn" onclick="loadData()">↻ <span id="t-refresh">רענן</span></button>
+  </div>
+</header>
+
+<div class="load-bar"><div class="load-bar-fill" id="loadBar" style="width:0%"></div></div>
+
+<div class="kpi-strip">
+  <div class="kpi"><div class="kpi-label" id="t-s1l">סניפים</div><div class="kpi-value" id="totalBranches">—</div><div class="kpi-sub" id="t-s1s">ברחבי הרשת</div></div>
+  <div class="kpi"><div class="kpi-label" id="t-s2l">ממוצע תשתיות</div><div class="kpi-value g" id="avgTashti">—</div><div class="kpi-sub" id="t-s2s">כלל הסניפים</div></div>
+  <div class="kpi"><div class="kpi-label" id="t-s3l">ממוצע התקנה</div><div class="kpi-value o" id="avgHatkana">—</div><div class="kpi-sub" id="t-s3s">כלל הסניפים</div></div>
+  <div class="kpi"><div class="kpi-label" id="t-s4l">ממוצע הדרכה</div><div class="kpi-value b" id="avgHadracha">—</div><div class="kpi-sub" id="t-s4s">סניפי הדרכה</div></div>
+</div>
+
+<div class="charts-section">
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title" id="t-chart1">התפלגות סטטוס</div>
+      <div class="donut-wrap">
+        <canvas id="donutChart" width="84" height="84"></canvas>
+        <div class="donut-labels">
+          <div class="donut-label"><div class="donut-dot" style="background:var(--green)"></div><span class="donut-num" id="d-done">0</span><span id="t-ddone"> הושלם</span></div>
+          <div class="donut-label"><div class="donut-dot" style="background:var(--orange)"></div><span class="donut-num" id="d-prog">0</span><span id="t-dprog"> בתהליך</span></div>
+          <div class="donut-label"><div class="donut-dot" style="background:var(--surface3)"></div><span class="donut-num" id="d-not">0</span><span id="t-dnot"> טרם התחיל</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title" id="t-chart2">התפלגות תשתיות</div>
+      <div class="dist-bars" id="distTashti"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title" id="t-chart3">התפלגות הדרכה</div>
+      <div class="dist-bars" id="distHadracha"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search-input" id="searchInput" type="text" placeholder="חיפוש סניף..." oninput="renderBranches()" />
+  </div>
+  <div class="filter-group">
+    <button class="filter-btn active" id="f-all" onclick="setFilter('all',this)">הכל</button>
+    <button class="filter-btn" id="f-prog" onclick="setFilter('progress',this)">בתהליך</button>
+    <button class="filter-btn" id="f-done" onclick="setFilter('done',this)">הושלם</button>
+    <button class="filter-btn" id="f-not" onclick="setFilter('notstarted',this)">טרם התחיל</button>
+  </div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div><span id="t-lg">תשתיות</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--orange)"></div><span id="t-lo">התקנה</span></div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div><span id="t-lb">הדרכה</span></div>
+  </div>
+  <span class="count-label" id="branchCount"></span>
+</div>
+
+<div class="table-wrap">
+  <div class="table-head">
+    <div id="t-c1">מס׳</div><div id="t-c2">סניף</div>
+    <div id="t-c3">תשתיות</div><div id="t-c4">התקנה</div>
+    <div id="t-c5">הדרכה</div><div id="t-c6">סטטוס</div>
+  </div>
+  <div id="content">
+    <div class="state-center"><div class="spinner"></div><div class="state-title" id="t-loading">טוען נתונים...</div><div class="state-sub" id="loadSub"></div></div>
+  </div>
+</div>
+
+<script>
+const TOKEN="2/1213389715516056/1213390067151215:9b5a3877605639776a784be42c1a02e4";
+const BASE=window.location.hostname==="localhost"?"/api":"https://app.asana.com/api/1.0";
+const H=window.location.hostname==="localhost"?{}:{"Authorization":`Bearer ${TOKEN}`};
+const BINUI_PORTFOLIO="1213390575240884";
+const HADRACHA_NAME="הדרכות - שדרוג גרילים";
+let allBranches=[],currentFilter='all',lang='he';
+
+const BRANCH_EN={"001":"Ayalon","002":"Zahav","005":"Shuster","007":"Golani","009":"Orot","010":"Vulcan","012":"London Ministore","013":"Dizengoff Center","014":"Alonim","015":"HaSira","017":"Lev HaMifraz","019":"Egged Netanya","024":"Yokneam","026":"Tayelet","028":"Egged Rehovot","029":"Gan Shmuel","034":"Shoham","035":"Kiryat Shmona Mall","037":"Tamra","038":"Eilat","040":"City Ashdod","043":"Bat Yam","045":"Nazareth","046":"Big Beer Sheva","047":"Ramat Aviv Mall","049":"Haifa Mall","050":"Egged Beer Sheva","051":"Poleg","052":"Egged Rishon","053":"Azrieli","054":"Karmiel","055":"Shefayim","056":"Ramat HaSharon","059":"Olga","060":"Shokat","061":"Bursa","062":"Gan HaTzafon","063":"City Center","066":"Ram","071":"Grand Canyon","072":"Avnat","073":"Elram","074":"Jaffa","076":"Neve Savyon","078":"Kiryon","079":"HaDar","080":"Pines","082":"Beit Shemesh","083":"Tel Aviv Towers","084":"Rabin Holon","086":"Nin","089":"Ranannim","090":"Pardesiya","094":"Kiryat Ono","095":"Regba","096":"Mikado","098":"Rosh HaAyin","099":"Glilot","100":"Petra","103":"Karmiel 2","104":"Ichilov","105":"Shoeva","107":"Wolfson","108":"Marina","111":"Raanana Park","117":"Rambam","119":"Tel Hanan","120":"Kiryat Gat","122":"Har Yona","123":"Giron","124":"Ein Yahav","125":"Megiddo","126":"Shaarei Hadera","127":"Arim","128":"Mishmar HaSharon","129":"Ayalon 2","130":"Star","131":"Beit HaKerem","134":"Ein HaMifraz","135":"Givatayim","136":"Beilinson","138":"Dalia","139":"Dimona","140":"Em HaMoshavot","142":"Seven Stars","143":"Tel HaShomer","144":"Dodge","145":"Gedera","146":"One Beer Sheva","147":"Asaf HaRofe","149":"Kastina","150":"Weizmann Rehovot","151":"Sivim Petah Tikva","152":"Star Kosher","154":"Sakhnin","156":"Modi'in","157":"Givat Shmuel","158":"Kiryon 2","159":"Hutzot Karmiel","160":"Big Poleg","162":"Kfar Saba G","163":"Big Nazareth","164":"Kochav Yair","165":"Afula","166":"Rothschild","167":"Meir","169":"Cinema G","172":"Sharonim","173":"Ahi Eilat","174":"Beit Kama","175":"Hadera Mall","177":"Kfar Saba G Kosher","178":"Malcha","182":"Lev HaMifraz 2","183":"Acre","185":"Sonol Dana","186":"Big Kiryat Shmona","188":"Ir Yamim","189":"Pardes Hanna","190":"Kfar Ganim","193":"Tel Mond","194":"Yes Planet","195":"Kfar Yona","197":"HaBeer Mall","199":"Tzemah","200":"Bilu","201":"Zahav 2","202":"Kiryat HaSharon","203":"Tel Aviv Port","204":"Beer Sheva","205":"Modi'in 2","206":"Big Tiberias","207":"Afridar","209":"Ben Yehuda","210":"Cinema City","211":"Doshi","212":"Ice Park","213":"Dor Rishonim","215":"IKEA","216":"Kfar Saba Green","217":"Ramla","218":"Big Ashdod","219":"Gan Yavne","220":"Nahariya","222":"Kfar Tavor","223":"Yes Planet Jerusalem","224":"Big Check Post","225":"Business Holon","226":"G Yavne","227":"Rogovin Yavne","228":"Oshiland","229":"Yes Planet Beer Sheva","230":"Mevasseret","231":"Negev Mall","232":"Rishonim","233":"Gindi TLV","234":"Beit Shean","235":"Mol Zichron","236":"Mavkiim","237":"Sarona TLV","238":"Maona","239":"Big Eilat","240":"Beit Kama Kosher","242":"Umm al-Fahm","243":"Big Yarka","244":"Arad","245":"Big Yokneam","246":"Orion","247":"Harish","248":"Amiad","249":"Ness Ziona","250":"Emek Center","251":"Holon","252":"Dead Sea","253":"Cinema City BS","255":"Rotunda","256":"Terminal","257":"Big Poria","258":"Cinema City Netanya","259":"Northern Star","260":"Mitzpe Ramon","261":"Ono Market","262":"Baqa","263":"Piano","264":"Or Yehuda","265":"Netivot","266":"Ashkelon Marina","267":"Kurdani","268":"Afula 2","269":"Simol Ashdod","270":"Doshi 2","271":"Grand Canyon 2","272":"Big Yehud","273":"Sapir Rosh HaAyin","274":"Palmer","276":"Dimri Dimona","277":"Ad Halom","278":"Cinema City Hadera","279":"Shfaram","280":"Tira","281":"Queen of Sheba","282":"Downtown Petah Tikva","283":"Big Krayot","284":"Sharon Mall","285":"Hod HaSharon","286":"Seaside Mall","287":"HaGalil","288":"Jumbo Eilat","289":"Rothschilds","290":"National Park","291":"Shopina","292":"Narcissus","293":"Kanyoter","294":"Rehovot HaNasi","295":"Ramlod","296":"Tayibe","297":"Marom Nave","298":"Topdan","299":"Moreshet Modi'in","300":"Big Glilot","301":"Big Migdal HaEmek","302":"Big Karmi Gat","303":"Rahat","304":"Big Or Akiva","305":"Big Gedera","306":"Tamra Seven","307":"Quarter 16","308":"Talpiot","309":"Ir Ovot","310":"Ofakim","311":"Bat Yam Promenade","312":"Ami Center Netanya","313":"Diamond Mall","314":"Haifa Auditorium","315":"Gaaton"};
+
+const T={
+  he:{title:'שדרוג מערך הגרילים',subtitle:'מרכז בקרה',langBtn:'EN',dir:'rtl',refresh:'רענן',
+    s1l:'סניפים',s1s:'ברחבי הרשת',s2l:'ממוצע תשתיות',s2s:'כלל הסניפים',s3l:'ממוצע התקנה',s3s:'כלל הסניפים',s4l:'ממוצע הדרכה',s4s:'סניפי הדרכה',
+    chart1:'התפלגות סטטוס',chart2:'התפלגות תשתיות',chart3:'התפלגות הדרכה',
+    ddone:' הושלם',dprog:' בתהליך',dnot:' טרם התחיל',
+    search:'חיפוש סניף...',fall:'הכל',fprog:'בתהליך',fdone:'הושלם',fnot:'טרם התחיל',
+    lg:'תשתיות',lo:'התקנה',lb:'הדרכה',branches:'סניפים',
+    c1:'מס׳',c2:'סניף',c3:'תשתיות',c4:'התקנה',c5:'הדרכה',c6:'סטטוס',
+    sdone:'הושלם',sprog:'בתהליך',snot:'טרם התחיל',undef:'לא הוגדר',
+    loading:'טוען נתונים...',empty:'לא נמצאו סניפים',updated:'עודכן ',
+    r0:'0%',r25:'1–25%',r50:'26–50%',r75:'51–75%',r100:'76–100%'},
+  en:{title:'Grill System Upgrade',subtitle:'Control Center',langBtn:'עב',dir:'ltr',refresh:'Refresh',
+    s1l:'Branches',s1s:'Across network',s2l:'Avg Infrastructure',s2s:'All branches',s3l:'Avg Installation',s3s:'All branches',s4l:'Avg Training',s4s:'Training branches',
+    chart1:'Status Distribution',chart2:'Infrastructure Progress',chart3:'Training Progress',
+    ddone:' Done',dprog:' In Progress',dnot:' Not Started',
+    search:'Search branch...',fall:'All',fprog:'In Progress',fdone:'Done',fnot:'Not Started',
+    lg:'Infrastructure',lo:'Installation',lb:'Training',branches:'branches',
+    c1:'No.',c2:'Branch',c3:'Infrastructure',c4:'Installation',c5:'Training',c6:'Status',
+    sdone:'Done',sprog:'In Progress',snot:'Not Started',undef:'Not defined',
+    loading:'Loading...',empty:'No branches found',updated:'Updated ',
+    r0:'0%',r25:'1–25%',r50:'26–50%',r75:'51–75%',r100:'76–100%'}
+};
+
+function applyLang(){
+  const t=T[lang];
+  document.documentElement.dir=t.dir;
+  const map={title:'title',subtitle:'subtitle',s1l:'s1l',s1s:'s1s',s2l:'s2l',s2s:'s2s',s3l:'s3l',s3s:'s3s',s4l:'s4l',s4s:'s4s',
+    'chart1':'chart1','chart2':'chart2','chart3':'chart3',
+    lg:'lg',lo:'lo',lb:'lb',c1:'c1',c2:'c2',c3:'c3',c4:'c4',c5:'c5',c6:'c6',loading:'loading'};
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById('t-'+id);if(el)el.textContent=t[key];});
+  document.getElementById('t-ddone').textContent=t.ddone;
+  document.getElementById('t-dprog').textContent=t.dprog;
+  document.getElementById('t-dnot').textContent=t.dnot;
+  document.getElementById('t-refresh').textContent=t.refresh;
+  document.getElementById('langBtn').textContent=t.langBtn;
+  document.getElementById('searchInput').placeholder=t.search;
+  document.getElementById('f-all').textContent=t.fall;
+  document.getElementById('f-prog').textContent=t.fprog;
+  document.getElementById('f-done').textContent=t.fdone;
+  document.getElementById('f-not').textContent=t.fnot;
+}
+function toggleLang(){lang=lang==='he'?'en':'he';applyLang();renderBranches();drawCharts();}
+
+async function loadData(){
+  const btn=document.getElementById('refreshBtn');
+  btn.disabled=true;
+  document.getElementById('loadBar').style.width='30%';
+  document.getElementById('content').innerHTML=`<div class="state-center"><div class="spinner"></div><div class="state-title">${T[lang].loading}</div><div class="state-sub" id="loadSub"></div></div>`;
+  try{
+    const r=await fetch('/cache.json');
+    if(r.ok){
+      const data=await r.json();
+      allBranches=data.branches||[];
+      document.getElementById('loadBar').style.width='100%';
+      document.getElementById('lastUpdate').textContent=T[lang].updated+(data.updated||'');
+      updateSummary();renderBranches();drawCharts();
+      setTimeout(()=>document.getElementById('loadBar').style.width='0%',600);
+    } else { await pollUntilReady(); }
+  }catch(e){
+    document.getElementById('content').innerHTML=`<div class="state-center"><div class="error-card">❌ ${e.message}<br><small>ודא שהשרת רץ: python server.py</small></div></div>`;
+  }
+  btn.disabled=false;
+}
+
+async function pollUntilReady(){
+  document.getElementById('content').innerHTML=`<div class="state-center"><div class="spinner"></div><div class="state-title">בונה קאש...</div><div class="state-sub" id="loadSub">מושך נתונים מאסנה</div></div>`;
+  while(true){
+    await new Promise(r=>setTimeout(r,2000));
+    try{
+      const s=await(await fetch('/status')).json();
+      const ls=document.getElementById('loadSub');
+      if(ls)ls.textContent=s.total?`${s.progress} / ${s.total}`:'טוען...';
+      document.getElementById('loadBar').style.width=s.total?Math.round(s.progress/s.total*100)+'%':'10%';
+      if(s.state==='ready'){await loadData();return;}
+      if(s.state==='error')throw new Error('שגיאה בשרת');
+    }catch(e){break;}
+  }
+}
+
+function updateSummary(){
+  const wt=allBranches.filter(b=>b.tashtiPct!=null);
+  const wi=allBranches.filter(b=>b.hatkanaPct!=null);
+  const wh=allBranches.filter(b=>b.hadrachaPct!=null);
+  document.getElementById('totalBranches').textContent=allBranches.length;
+  document.getElementById('avgTashti').textContent=wt.length?Math.round(wt.reduce((s,b)=>s+b.tashtiPct,0)/wt.length)+'%':'—';
+  document.getElementById('avgHatkana').textContent=wi.length?Math.round(wi.reduce((s,b)=>s+b.hatkanaPct,0)/wi.length)+'%':'—';
+  document.getElementById('avgHadracha').textContent=wh.length?Math.round(wh.reduce((s,b)=>s+b.hadrachaPct,0)/wh.length)+'%':'—';
+}
+
+function drawCharts(){if(!allBranches.length)return;drawDonut();drawDist();}
+
+function drawDonut(){
+  const done=allBranches.filter(b=>b.tashtiPct===100&&b.hatkanaPct===100).length;
+  const prog=allBranches.filter(b=>(b.tashtiPct>0||b.hatkanaPct>0)&&!(b.tashtiPct===100&&b.hatkanaPct===100)).length;
+  const not=allBranches.length-done-prog;
+  document.getElementById('d-done').textContent=done;
+  document.getElementById('d-prog').textContent=prog;
+  document.getElementById('d-not').textContent=not;
+  const canvas=document.getElementById('donutChart');
+  const ctx=canvas.getContext('2d');
+  const cx=42,cy=42,r=36,inner=24,total=allBranches.length;
+  ctx.clearRect(0,0,84,84);
+  const slices=[{val:done,color:'#34d399'},{val:prog,color:'#fb923c'},{val:not,color:'#252a3a'}];
+  let angle=-Math.PI/2;
+  slices.forEach(s=>{
+    if(!s.val)return;
+    const sweep=(s.val/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sweep);ctx.closePath();
+    ctx.fillStyle=s.color;ctx.fill();
+    angle+=sweep;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,inner,0,Math.PI*2);ctx.fillStyle='#161920';ctx.fill();
+  ctx.fillStyle='#e8eaf2';ctx.font='bold 12px DM Sans,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(Math.round(done/total*100)+'%',cx,cy);
+}
+
+function drawDist(){
+  const t=T[lang];
+  const max=allBranches.length;
+  const colors=['#555d7a','#fb923c','#fbbf24','#6ee7b7','#34d399'];
+  const ranges=(field)=>[
+    {label:t.r0,f:b=>!b[field]},
+    {label:t.r25,f:b=>b[field]>=1&&b[field]<=25},
+    {label:t.r50,f:b=>b[field]>=26&&b[field]<=50},
+    {label:t.r75,f:b=>b[field]>=51&&b[field]<=75},
+    {label:t.r100,f:b=>b[field]>=76},
+  ];
+  ['distTashti','distHadracha'].forEach((id,i)=>{
+    const field=i===0?'tashtiPct':'hadrachaPct';
+    document.getElementById(id).innerHTML=ranges(field).map((r,j)=>{
+      const count=allBranches.filter(r.f).length;
+      return `<div class="dist-row"><span class="dist-label">${r.label}</span><div class="dist-track"><div class="dist-fill" style="width:${Math.round(count/max*100)}%;background:${colors[j]}"></div></div><span class="dist-val">${count}</span></div>`;
+    }).join('');
+  });
+}
+
+function renderBranches(){
+  const t=T[lang];
+  const s=document.getElementById('searchInput')?.value||'';
+  let list=[...allBranches];
+  if(s)list=list.filter(b=>b.name.includes(s)||String(b.num).includes(s)||(BRANCH_EN[b.num]||'').toLowerCase().includes(s.toLowerCase()));
+  if(currentFilter==='done')list=list.filter(b=>b.tashtiPct===100&&b.hatkanaPct===100);
+  else if(currentFilter==='notstarted')list=list.filter(b=>!b.tashtiPct&&!b.hatkanaPct);
+  else if(currentFilter==='progress')list=list.filter(b=>(b.tashtiPct>0||b.hatkanaPct>0)&&!(b.tashtiPct===100&&b.hatkanaPct===100));
+
+  document.getElementById('branchCount').textContent=list.length+' '+t.branches;
+  if(!list.length){document.getElementById('content').innerHTML=`<div class="state-center"><div class="state-title">${t.empty}</div></div>`;return;}
+
+  const bar=(pct,cls,label)=>pct!=null
+    ?`<div><div class="prog-head"><span class="prog-type">${label}</span><span class="prog-pct ${cls}">${pct}%</span></div><div class="prog-track"><div class="prog-fill ${cls}" style="width:${pct}%"></div></div></div>`
+    :`<div class="undef-text">${t.undef}</div>`;
+
+  document.getElementById('content').innerHTML=list.map((b,i)=>{
+    const allDone=b.tashtiPct===100&&b.hatkanaPct===100;
+    const anyStarted=b.tashtiPct>0||b.hatkanaPct>0;
+    const badge=allDone?`<span class="badge done">✓ ${t.sdone}</span>`:anyStarted?`<span class="badge progress">⬤ ${t.sprog}</span>`:`<span class="badge notstarted">○ ${t.snot}</span>`;
+    const name=lang==='en'?(BRANCH_EN[b.num]||b.name):b.name;
+    return `<div class="branch-row" style="animation-delay:${Math.min(i*0.012,0.35)}s" onclick="window.open('https://app.asana.com/0/${b.binuiGid||b.hadrachaGid}','_blank')">
+      <div class="num-badge">${b.num}</div>
+      <div class="branch-name">${name}</div>
+      ${bar(b.tashtiPct,'g',t.lg)}
+      ${bar(b.hatkanaPct,'o',t.lo)}
+      ${bar(b.hadrachaPct,'b',t.lb)}
+      <div>${badge}</div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBranches();
+}
+
+loadData();
+</script>
+</body>
+</html>
