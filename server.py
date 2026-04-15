@@ -75,11 +75,31 @@ def build_cache():
         h_port = next((p for p in ports if p["name"] == HADRACHA_NAME), None)
 
         print("  📋 טוען רשימות פרויקטים...")
-        b_items = get_all(f"portfolios/{BINUI_PORTFOLIO}/items?opt_fields=name,gid")
+        b_items = get_all(f"portfolios/{BINUI_PORTFOLIO}/items?opt_fields=name,gid,custom_fields")
         h_items = get_all(f"portfolios/{h_port['gid']}/items?opt_fields=name,gid") if h_port else []
 
         def num(name): m = re.match(r"^(\d+)", name); return int(m.group(1)) if m else None
         def clean(name): return re.sub(r"^\d+\s*\|\s*", "", re.sub(r"\s*\|\s*הדרכה$", "", name)).strip()
+
+        ORDER_FIELD  = "1213419569507032"
+        CAT_FIELD    = "1213367747358680"
+        HATZ_GID     = "1213367747358682"
+        PP_GID       = "1213367747358681"
+
+        def get_order(project):
+            for cf in project.get("custom_fields", []):
+                if cf.get("gid") == ORDER_FIELD:
+                    return cf.get("display_value") or cf.get("enum_value", {}).get("name") if cf.get("enum_value") else None
+            return None
+
+        def get_category(project):
+            for cf in project.get("custom_fields", []):
+                if cf.get("gid") == CAT_FIELD:
+                    ev = cf.get("enum_value") or {}
+                    gid = ev.get("gid", "")
+                    if gid == HATZ_GID:  return "hatzracha"
+                    if gid == PP_GID:    return "pp"
+            return "other"
 
         b_map = {num(p["name"]): p for p in b_items if num(p["name"])}
         h_map = {num(p["name"]): p for p in h_items if num(p["name"])}
@@ -93,10 +113,14 @@ def build_cache():
             b, h = b_map.get(n), h_map.get(n)
             t_pct, i_pct = project_pcts(b["gid"]) if b else (None, None)
             h_pct = hadracha_pct(h["gid"]) if h else None
+            order    = get_order(b)    if b else None
+            category = get_category(b) if b else "other"
             branches.append({
                 "num": str(n).zfill(3),
                 "name": clean(b["name"] if b else h["name"]),
                 "tashtiPct": t_pct, "hatkanaPct": i_pct, "hadrachaPct": h_pct,
+                "orderNum": order,
+                "category": category,
                 "binuiGid": b["gid"] if b else None,
                 "hadrachaGid": h["gid"] if h else None,
             })
